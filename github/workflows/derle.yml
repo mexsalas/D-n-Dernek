@@ -1,0 +1,27 @@
+name: Derle
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - run: unzip -o DugunModu.zip -d paket
+      - run: |
+          set -o pipefail
+          dotnet build paket/DugunModu/Source/DugunModu/DugunModu.csproj -c Release 2>&1 | tee log.txt
+      - if: failure()
+        run: |
+          {
+            echo '```'
+            grep -E 'error' log.txt | sort -u
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: DugunModu
+          path: paket
